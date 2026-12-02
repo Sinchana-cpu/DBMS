@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Crime Record & FIR Management System</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+
+body{
+    background: linear-gradient(
+        135deg,
+        #0f172a,
+        #1e293b
+    );
+    color:white;
+    min-height:100vh;
+}
+
+.navbar{
+    box-shadow:0 5px 20px rgba(0,0,0,0.4);
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0px 5px 20px rgba(0,0,0,0.25);
+}
+
+.dashboard-card{
+    transition:0.3s;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-5px);
+}
+
+.table{
+    background:white;
+    color:black;
+}
+
+.table th{
+    background:#0d6efd;
+    color:white;
+}
+
+.section-title{
+    color:#38bdf8;
+    font-weight:bold;
+}
+
+footer{
+    margin-top:40px;
+    padding:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+<div class="container-fluid">
+
+<a class="navbar-brand fw-bold">
+
+<i class="bi bi-shield-lock-fill"></i>
+
+Crime Record & FIR Management
+
+</a>
+
+</div>
+
+</nav>
+
+<div class="container mt-4">
+
+<div class="row">
+
+<div class="col-md-6">
+
+<div class="card bg-primary text-white dashboard-card">
+
+<div class="card-body text-center">
+
+<h4>
+
+<i class="bi bi-file-earmark-text-fill"></i>
+
+Total FIRs
+
+</h4>
+
+<h1>{{firs|length}}</h1>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-6">
+
+<div class="card bg-danger text-white dashboard-card">
+
+<div class="card-body text-center">
+
+<h4>
+
+<i class="bi bi-person-fill"></i>
+
+Total Accused
+
+</h4>
+
+<h1>{{accuseds|length}}</h1>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- FIR FORM -->
+
+<div class="card mt-4">
+
+<div class="card-header bg-primary text-white">
+
+<h4>
+
+<i class="bi bi-file-earmark-plus-fill"></i>
+
+Register FIR
+
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<form action="/add_fir" method="POST">
+
+<div class="row">
+
+<div class="col-md-6">
+
+<input
+type="text"
+name="crime_type"
+class="form-control mb-3"
+placeholder="Crime Type"
+required>
+
+</div>
+
+<div class="col-md-6">
+
+<input
+type="text"
+name="location"
+class="form-control mb-3"
+placeholder="Incident Location"
+required>
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<input
+type="date"
+name="filing_date"
+class="form-control mb-3"
+required>
+
+</div>
+
+<div class="col-md-6">
+
+<select
+name="status"
+class="form-control mb-3">
+
+<option>Open</option>
+<option>Under Investigation</option>
+<option>Closed</option>
+
+</select>
+
+</div>
+
+</div>
+
+<button class="btn btn-primary">
+
+<i class="bi bi-plus-circle"></i>
+
+Add FIR
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<!-- FIR TABLE -->
+
+<div class="card mt-4">
+
+<div class="card-header bg-success text-white">
+
+<h4>
+
+<i class="bi bi-journal-text"></i>
+
+FIR Records
+
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<tr>
+
+<th>ID</th>
+<th>Crime Type</th>
+<th>Location</th>
+<th>Date</th>
+<th>Status</th>
+<th>Actions</th>
+
+</tr>
+
+{% for f in firs %}
+
+<tr>
+
+<td>{{f[0]}}</td>
+<td>{{f[1]}}</td>
+<td>{{f[2]}}</td>
+<td>{{f[3]}}</td>
+
+<td>
+
+{% if f[4]=='Open' %}
+<span class="badge bg-success">
+{{f[4]}}
+</span>
+
+{% elif f[4]=='Closed' %}
+<span class="badge bg-danger">
+{{f[4]}}
+</span>
+
+{% else %}
+<span class="badge bg-warning text-dark">
+{{f[4]}}
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<form
+action="/update_fir/{{f[0]}}"
+method="POST">
+
+<input
+type="text"
+name="status"
+class="form-control mb-2"
+placeholder="New Status">
+
+<button
+class="btn btn-primary btn-sm">
+
+Update
+
+</button>
+
+</form>
+
+<a
+href="/delete_fir/{{f[0]}}"
+class="btn btn-danger btn-sm mt-1">
+
+Delete
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ACCUSED FORM -->
+
+<div class="card mt-4">
+
+<div class="card-header bg-danger text-white">
+
+<h4>
+
+<i class="bi bi-person-plus-fill"></i>
+
+Add Accused
+
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<form action="/add_accused" method="POST">
+
+<div class="row">
+
+<div class="col-md-6">
+
+<input
+type="number"
+name="fir_id"
+class="form-control mb-3"
+placeholder="FIR ID"
+required>
+
+</div>
+
+<div class="col-md-6">
+
+<input
+type="text"
+name="name"
+class="form-control mb-3"
+placeholder="Accused Name"
+required>
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<input
+type="text"
+name="address"
+class="form-control mb-3"
+placeholder="Address"
+required>
+
+</div>
+
+<div class="col-md-6">
+
+<select
+name="arrest"
+class="form-control mb-3">
+
+<option>Arrested</option>
+<option>At Large</option>
+<option>Released</option>
+
+</select>
+
+</div>
+
+</div>
+
+<button class="btn btn-danger">
+
+<i class="bi bi-person-plus"></i>
+
+Add Accused
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<!-- ACCUSED TABLE -->
+
+<div class="card mt-4">
+
+<div class="card-header bg-dark text-white">
+
+<h4>
+
+<i class="bi bi-people-fill"></i>
+
+Accused Records
+
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<tr>
+
+<th>ID</th>
+<th>FIR ID</th>
+<th>Name</th>
+<th>Address</th>
+<th>Status</th>
+<th>Actions</th>
+
+</tr>
+
+{% for a in accuseds %}
+
+<tr>
+
+<td>{{a[0]}}</td>
+<td>{{a[1]}}</td>
+<td>{{a[2]}}</td>
+<td>{{a[3]}}</td>
+
+<td>
+
+{% if a[4]=='Arrested' %}
+
+<span class="badge bg-danger">
+
+{{a[4]}}
+
+</span>
+
+{% elif a[4]=='Released' %}
+
+<span class="badge bg-success">
+
+{{a[4]}}
+
+</span>
+
+{% else %}
+
+<span class="badge bg-warning text-dark">
+
+{{a[4]}}
+
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<form
+action="/update_accused/{{a[0]}}"
+method="POST">
+
+<input
+type="text"
+name="arrest"
+class="form-control mb-2"
+placeholder="New Status">
+
+<button
+class="btn btn-primary btn-sm">
+
+Update
+
+</button>
+
+</form>
+
+<a
+href="/delete_accused/{{a[0]}}"
+class="btn btn-danger btn-sm mt-1">
+
+Delete
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<footer class="text-center">
+
+<hr>
+
+<h6>
+
+Crime Record & FIR Management System
+
+</h6>
+
+<p>
+
+DBMS Mini Project
+
+</p>
+<div class="card mt-4">
+
+<div class="card-header bg-warning">
+
+<h4>
+
+🔎 Investigation Entry
+
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<form action="/add_investigation" method="POST">
+
+<div class="row">
+
+<div class="col-md-6">
+
+<input
+type="number"
+name="fir_id"
+class="form-control mb-3"
+placeholder="FIR ID"
+required>
+
+</div>
+
+<div class="col-md-6">
+
+<input
+type="text"
+name="officer"
+class="form-control mb-3"
+placeholder="Officer Name"
+required>
+
+</div>
+
+</div>
+
+<textarea
+name="remarks"
+class="form-control mb-3"
+placeholder="Investigation Remarks"
+required></textarea>
+
+<input
+type="text"
+name="action"
+class="form-control mb-3"
+placeholder="Next Action"
+required>
+
+<input
+type="date"
+name="date"
+class="form-control mb-3"
+required>
+
+<button class="btn btn-warning">
+
+Add Investigation
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+<div class="card mt-4">
+
+<div class="card-header bg-info text-white">
+
+<h4>
+
+📋 Investigation Records
+
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<div class="table-responsive">
+
+<table class="table table-bordered">
+
+<tr>
+
+<th>ID</th>
+<th>FIR ID</th>
+<th>Officer</th>
+<th>Remarks</th>
+<th>Next Action</th>
+<th>Date</th>
+<th>Action</th>
+
+</tr>
+
+{% for i in investigations %}
+
+<tr>
+
+<td>{{i[0]}}</td>
+<td>{{i[1]}}</td>
+<td>{{i[2]}}</td>
+<td>{{i[3]}}</td>
+<td>{{i[4]}}</td>
+<td>{{i[5]}}</td>
+
+<td>
+
+<form
+action="/update_investigation/{{i[0]}}"
+method="POST">
+
+<input
+type="text"
+name="remarks"
+class="form-control mb-2"
+placeholder="New Remarks">
+
+<button
+class="btn btn-primary btn-sm">
+
+Update
+
+</button>
+
+</form>
+
+<br>
+
+<a
+href="/delete_investigation/{{i[0]}}"
+class="btn btn-danger btn-sm">
+
+Delete
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</footer>
+
+</div>
+
+</body>
+
+</html>
